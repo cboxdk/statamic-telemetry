@@ -105,7 +105,9 @@ test('special content events map to explicit type and action', function () {
 
     Collection::make('pages')->save();
 
-    event(new EntryScheduleReached(Entry::make()->collection('pages')));
+    // Statamic re-indexes search on this event, which needs the entry's id; a
+    // scheduled entry is always a saved one.
+    event(new EntryScheduleReached(Entry::make()->id('scheduled')->collection('pages')));
     event(new DuplicateIdRegenerated);
     event(new GlobalVariablesSaved(GlobalSet::make('footer')->makeLocalization('default')));
 

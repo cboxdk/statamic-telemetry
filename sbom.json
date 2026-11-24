@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:a9b95a77-ef88-7aef-f14e-ff11c77f221d",
+    "serialNumber": "urn:uuid:6691284c-b544-2652-b132-608518a4bb78",
     "version": 1,
     "metadata": {
         "component": {
@@ -141,10 +141,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/doctrine/deprecations@1.1.6",
+            "bom-ref": "pkg:composer/doctrine/deprecations@1.2.0",
             "name": "doctrine/deprecations",
-            "version": "1.1.6",
-            "purl": "pkg:composer/doctrine/deprecations@1.1.6",
+            "version": "1.2.0",
+            "purl": "pkg:composer/doctrine/deprecations@1.2.0",
             "licenses": [
                 {
                     "license": {
@@ -711,10 +711,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/paragonie/constant_time_encoding@v3.1.4",
+            "bom-ref": "pkg:composer/paragonie/constant_time_encoding@v3.1.5",
             "name": "paragonie/constant_time_encoding",
-            "version": "v3.1.4",
-            "purl": "pkg:composer/paragonie/constant_time_encoding@v3.1.4",
+            "version": "v3.1.5",
+            "purl": "pkg:composer/paragonie/constant_time_encoding@v3.1.5",
             "licenses": [
                 {
                     "license": {
@@ -1835,10 +1835,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/web-auth/webauthn-lib@5.3.12",
+            "bom-ref": "pkg:composer/web-auth/webauthn-lib@5.3.17",
             "name": "web-auth/webauthn-lib",
-            "version": "5.3.12",
-            "purl": "pkg:composer/web-auth/webauthn-lib@5.3.12",
+            "version": "5.3.17",
+            "purl": "pkg:composer/web-auth/webauthn-lib@5.3.17",
             "licenses": [
                 {
                     "license": {
@@ -1850,10 +1850,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/webmozart/assert@2.5.0",
+            "bom-ref": "pkg:composer/webmozart/assert@2.5.1",
             "name": "webmozart/assert",
-            "version": "2.5.0",
-            "purl": "pkg:composer/webmozart/assert@2.5.0",
+            "version": "2.5.1",
+            "purl": "pkg:composer/webmozart/assert@2.5.1",
             "licenses": [
                 {
                     "license": {
