@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Optional Statamic MCP v4 observer integration, disabled by default. Adds execution spans, call duration/counts and grant lifecycle counts through a metadata allowlist.
+- Optional Statamic MCP v4 observer integration, disabled by default. Adds execution spans, call duration/counts, approval counts and grant lifecycle counts through a metadata allowlist. Covers built-in MCP tools as well as registered actions.
 - Per-attempt stdio trace isolation and correlation of native Statamic content spans with actual action execution. Denial, replay and failed/unknown outcomes remain distinct.
 - Integration coverage for native writes under exporter failure, redactor failure, disabled/absent MCP, and the published laravel-telemetry 3.9.3 floor. No MCP runtime dependency or telemetry-read tools are added.
 

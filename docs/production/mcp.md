@@ -23,6 +23,7 @@ and emits a configuration warning.
 | `statamic.mcp.calls` counter | Terminal attempts, including denial and replay | action, transport, outcome, effects |
 | `statamic.mcp.duration` histogram | Attempt duration in seconds | action, transport, outcome, effects |
 | `statamic.mcp.grants` counter | Issuance, revocation or refresh replay detected | event, transport |
+| `statamic.mcp.approvals` counter | Approval requested, approved, rejected or consumed | event, action, via (`control_panel`, `authority`, `none`), reason (`person`, `stale`, `none`) |
 
 Action labels come from registered action identifiers, never content handles or
 URLs. Operation, execution, grant, user and client identifiers do not become
@@ -61,11 +62,12 @@ a fresh write to compensate for a missing observation. Current output filtering
 can fail after persistence, so inspect both `outcome` and `effects`: a failed attempt
 may still report committed effects.
 
-## Development status
+## Coverage
 
-The MCP v4 branch currently emits execution events from its registered-action
-executor. Its legacy public routers have not yet been migrated; installing this
-adapter does not instrument those calls through the new execution contract.
-The development integration suite exercises actual native entry events, prepared
-writes and replay, disabled/missing MCP, redaction failure and a throwing exporter.
-The final v4 release must complete that migration before claiming full coverage.
+Every statamic-mcp v4 tool call is observed: the built-in tools
+(`statamic-entries`, `statamic-terms` and the rest, as `statamic-mcp/{domain}/{action}`)
+and actions other packages register. Approvals are counted, never traced, and
+carry no approval id or person. The integration suite runs the adapter against
+statamic-mcp's own `statamic-entries` tool, including an idempotent replay, as
+well as native entry events, prepared writes, disabled/missing MCP, redaction
+failure and a throwing exporter.

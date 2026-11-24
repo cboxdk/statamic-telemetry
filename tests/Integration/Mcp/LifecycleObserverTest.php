@@ -14,6 +14,9 @@ use Cbox\Telemetry\TelemetryManager;
 use Cbox\Telemetry\Testing\CollectingExporter;
 use Cbox\Telemetry\Tracing\SpanStatus;
 use Cbox\Telemetry\Tracing\Tracer;
+use Cboxdk\StatamicMcp\Actions\Events\ApprovalApproved;
+use Cboxdk\StatamicMcp\Actions\Events\ApprovalRejected;
+use Cboxdk\StatamicMcp\Actions\Events\ApprovalRequested;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionCompleted;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionDenied;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionFailed;
@@ -155,4 +158,21 @@ test('late observer registration and failed logging do not break application boo
     Log::shouldReceive('warning')->once()->andThrow(new RuntimeException('Logger unavailable'));
     (new ReflectionMethod(new ServiceProvider(app()), 'bootMcp'))->invoke(new ServiceProvider(app()));
     expect($registry->classes())->toBe([]);
+});
+
+test('approvals are counted with bounded labels and no approval or person identifiers', function () {
+    if (! class_exists(ApprovalRequested::class)) {
+        $this->markTestSkipped('This statamic-mcp has no approval events.');
+    }
+    $fake = $this->fakeTelemetry();
+    $observer = new LifecycleObserver;
+    $observer->observe(new ApprovalRequested('a1', 'secret-approval', 'statamic-mcp/entries/delete', gmdate('c')));
+    $observer->observe(new ApprovalApproved('a2', 'secret-approval', 'statamic-mcp/entries/delete', gmdate('c'), 'authority'));
+    $observer->observe(new ApprovalRejected('a3', 'other-approval', 'statamic-mcp/entries/delete', gmdate('c'), reason: 'stale'));
+
+    expect($fake->counterValue('statamic.mcp.approvals', ['event' => 'approval.requested', 'action' => 'statamic-mcp/entries/delete', 'via' => 'none', 'reason' => 'none']))->toBe(1.0)
+        ->and($fake->counterValue('statamic.mcp.approvals', ['event' => 'approval.approved', 'action' => 'statamic-mcp/entries/delete', 'via' => 'authority', 'reason' => 'none']))->toBe(1.0)
+        ->and($fake->counterValue('statamic.mcp.approvals', ['event' => 'approval.rejected', 'action' => 'statamic-mcp/entries/delete', 'via' => 'none', 'reason' => 'stale']))->toBe(1.0)
+        ->and(json_encode($fake->metricLabelValues('statamic.mcp.approvals', 'action')))->not->toContain('secret-approval')
+        ->and($fake->recordedSpans())->toBe([]);
 });

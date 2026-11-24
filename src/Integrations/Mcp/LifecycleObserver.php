@@ -10,6 +10,7 @@ use Cbox\Telemetry\Tracing\SpanKind;
 use Cbox\Telemetry\Tracing\SpanStatus;
 use Cboxdk\StatamicMcp\Actions\Contracts\LifecycleEvent;
 use Cboxdk\StatamicMcp\Actions\Contracts\LifecycleObserver as ObserverContract;
+use Cboxdk\StatamicMcp\Actions\Events\ApprovalEvent;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionEvent;
 use Cboxdk\StatamicMcp\Actions\Events\GrantEvent;
 
@@ -45,6 +46,8 @@ final class LifecycleObserver implements ObserverContract
         }
         if ($event instanceof ExecutionEvent) {
             $this->execution($event, $manager);
+        } elseif (class_exists(ApprovalEvent::class) && $event instanceof ApprovalEvent) {
+            $this->approval($event, $manager);
         } elseif ($event instanceof GrantEvent) {
             if ($event->schemaVersion !== 1
                 || ! in_array($event->eventName(), ['grant.issued', 'grant.revoked', 'grant.refresh_replay_detected'], true)
@@ -55,6 +58,21 @@ final class LifecycleObserver implements ObserverContract
             $manager->counter('statamic.mcp.grants', 'MCP grant lifecycle observations')
                 ->inc(1, ['event' => $event->eventName(), 'transport' => $event->transport]);
         }
+    }
+
+    /** Approvals are counted, never traced: approval and person identifiers stay out. */
+    private function approval(ApprovalEvent $event, TelemetryManager $manager): void
+    {
+        if ($event->schemaVersion !== 1
+            || ! in_array($event->eventName(), ['approval.requested', 'approval.approved', 'approval.rejected', 'approval.consumed'], true)) {
+            return;
+        }
+        $manager->counter('statamic.mcp.approvals', 'MCP approval lifecycle observations')->inc(1, [
+            'event' => $event->eventName(),
+            'action' => $this->action($event->actionId),
+            'via' => in_array($event->via, ['control_panel', 'authority'], true) ? $event->via : 'none',
+            'reason' => in_array($event->reason, ['person', 'stale'], true) ? $event->reason : 'none',
+        ]);
     }
 
     private function execution(ExecutionEvent $event, TelemetryManager $manager): void
@@ -126,12 +144,15 @@ final class LifecycleObserver implements ObserverContract
     /** @return array{'mcp.action': string, 'mcp.action_version': int, 'mcp.transport': string, 'mcp.outcome': string, 'mcp.effects': string} */
     private function attributes(ExecutionEvent $event): array
     {
-        $action = strlen($event->actionId) <= 200
-            && preg_match('/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\/[a-z][a-z0-9_-]{0,63}$/D', $event->actionId)
-            ? $event->actionId : 'unknown';
-
-        return ['mcp.action' => $action, 'mcp.action_version' => $event->actionVersion,
+        return ['mcp.action' => $this->action($event->actionId), 'mcp.action_version' => $event->actionVersion,
             'mcp.transport' => $event->transport, 'mcp.outcome' => $event->outcome, 'mcp.effects' => $event->effects];
+    }
+
+    private function action(string $actionId): string
+    {
+        return strlen($actionId) <= 200
+            && preg_match('/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\/[a-z][a-z0-9_-]{0,63}$/D', $actionId)
+            ? $actionId : 'unknown';
     }
 
     private function discardActive(): void
