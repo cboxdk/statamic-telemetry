@@ -15,6 +15,7 @@ use Cbox\Telemetry\Testing\CollectingExporter;
 use Cbox\Telemetry\Tracing\SpanStatus;
 use Cbox\Telemetry\Tracing\Tracer;
 use Cboxdk\StatamicMcp\Actions\Events\ApprovalApproved;
+use Cboxdk\StatamicMcp\Actions\Events\ApprovalExpired;
 use Cboxdk\StatamicMcp\Actions\Events\ApprovalRejected;
 use Cboxdk\StatamicMcp\Actions\Events\ApprovalRequested;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionCompleted;
@@ -23,6 +24,7 @@ use Cboxdk\StatamicMcp\Actions\Events\ExecutionFailed;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionReplayed;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionStarted;
 use Cboxdk\StatamicMcp\Actions\Events\GrantIssued;
+use Cboxdk\StatamicMcp\Actions\Events\RequestRejected;
 use Cboxdk\StatamicMcp\Actions\ObserverRegistry;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -158,6 +160,22 @@ test('late observer registration and failed logging do not break application boo
     Log::shouldReceive('warning')->once()->andThrow(new RuntimeException('Logger unavailable'));
     (new ReflectionMethod(new ServiceProvider(app()), 'bootMcp'))->invoke(new ServiceProvider(app()));
     expect($registry->classes())->toBe([]);
+});
+
+test('phase four metadata produces bounded metrics without exporting correlation identifiers', function () {
+    $fake = $this->fakeTelemetry();
+    $observer = new LifecycleObserver;
+    $observer->observe(new ExecutionFailed('failure', 'private-operation', 'fixture/addon/edit', 1, 'http', 'failed', 'none', 30,
+        gmdate('c'), executionId: 'failed-call', errorCode: 'VALIDATION', correlationId: 'private-correlation', responseBytes: 321, cacheMilliseconds: 7));
+    $labels = ['action' => 'fixture/addon/edit', 'transport' => 'http', 'outcome' => 'failed', 'effects' => 'none'];
+    expect($fake->histogramSum('statamic.mcp.response_bytes', $labels))->toBe(321.0)
+        ->and($fake->histogramSum('statamic.mcp.cache_duration', $labels))->toBe(0.007)
+        ->and($fake->recordedSpans('statamic.mcp.failed')[0]->attributes()['mcp.error_code'])->toBe('VALIDATION')
+        ->and(json_encode($fake->recordedSpans('statamic.mcp.failed')[0]->attributes()))->not->toContain('private-correlation');
+    $observer->observe(new ApprovalExpired('expiry', 'private-approval', 'fixture/addon/edit', gmdate('c')));
+    expect($fake->counterValue('statamic.mcp.approvals', ['event' => 'approval.expired', 'action' => 'fixture/addon/edit', 'via' => 'none', 'reason' => 'none']))->toBe(1.0);
+    $observer->observe(new RequestRejected('rejection', 'private-correlation', 401, 1, null));
+    expect($fake->counterValue('statamic.mcp.rejections', ['status' => '401', 'error_code' => 'UNAUTHENTICATED']))->toBe(1.0);
 });
 
 test('approvals are counted with bounded labels and no approval or person identifiers', function () {

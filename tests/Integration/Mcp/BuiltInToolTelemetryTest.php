@@ -52,6 +52,8 @@ final class BuiltInToolTelemetryTest extends TestCase
         }
         $fake = $this->fakeTelemetry();
         Collection::make('pages')->save();
+        // Keep the blueprint in the disposable fixture tree, not Testbench's app.
+        Blueprint::setDirectory($this->fakeStacheDirectory.'/blueprints');
         Blueprint::make('pages')->setNamespace('collections.pages')->setContents(['fields' => [
             ['handle' => 'title', 'field' => ['type' => 'text']],
         ]])->save();

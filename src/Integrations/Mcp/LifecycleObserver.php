@@ -13,6 +13,8 @@ use Cboxdk\StatamicMcp\Actions\Contracts\LifecycleObserver as ObserverContract;
 use Cboxdk\StatamicMcp\Actions\Events\ApprovalEvent;
 use Cboxdk\StatamicMcp\Actions\Events\ExecutionEvent;
 use Cboxdk\StatamicMcp\Actions\Events\GrantEvent;
+use Cboxdk\StatamicMcp\Actions\Events\RequestRejected;
+use Cboxdk\StatamicMcp\Mcp\DataTransferObjects\ErrorCode;
 
 /** Explicit metadata projection; identifiers, content and exceptions never become labels. */
 final class LifecycleObserver implements ObserverContract
@@ -48,6 +50,14 @@ final class LifecycleObserver implements ObserverContract
             $this->execution($event, $manager);
         } elseif (class_exists(ApprovalEvent::class) && $event instanceof ApprovalEvent) {
             $this->approval($event, $manager);
+        } elseif ($event instanceof RequestRejected) {
+            if ($event->status < 400 || $event->status > 499) {
+                return;
+            }
+            $manager->counter('statamic.mcp.rejections', 'MCP transport rejections')->inc(1, [
+                'status' => (string) $event->status,
+                'error_code' => $event->metadata()['error_code'],
+            ]);
         } elseif ($event instanceof GrantEvent) {
             if ($event->schemaVersion !== 1
                 || ! in_array($event->eventName(), ['grant.issued', 'grant.revoked', 'grant.refresh_replay_detected'], true)
@@ -64,7 +74,7 @@ final class LifecycleObserver implements ObserverContract
     private function approval(ApprovalEvent $event, TelemetryManager $manager): void
     {
         if ($event->schemaVersion !== 1
-            || ! in_array($event->eventName(), ['approval.requested', 'approval.approved', 'approval.rejected', 'approval.consumed'], true)) {
+            || ! in_array($event->eventName(), ['approval.requested', 'approval.approved', 'approval.rejected', 'approval.consumed', 'approval.expired'], true)) {
             return;
         }
         $manager->counter('statamic.mcp.approvals', 'MCP approval lifecycle observations')->inc(1, [
@@ -128,6 +138,14 @@ final class LifecycleObserver implements ObserverContract
             $manager->counter('statamic.mcp.calls', 'Completed MCP attempts, including denial and replay')->inc(1, $labels);
             $manager->histogram('statamic.mcp.duration', description: 'MCP attempt duration', unit: 's')
                 ->record($event->durationMilliseconds / 1000, $labels);
+            if ($event->responseBytes !== null && $event->responseBytes >= 0) {
+                $manager->histogram('statamic.mcp.response_bytes', description: 'MCP encoded response envelope bytes', unit: 'By')
+                    ->record($event->responseBytes, $labels);
+            }
+            if (is_finite($event->cacheMilliseconds) && $event->cacheMilliseconds >= 0) {
+                $manager->histogram('statamic.mcp.cache_duration', description: 'MCP deferred cache work', unit: 's')
+                    ->record($event->cacheMilliseconds / 1000, $labels);
+            }
             if ($ownsContext && config('statamic-telemetry.mcp.flush_stdio', true)) {
                 $manager->flush();
             }
@@ -141,11 +159,12 @@ final class LifecycleObserver implements ObserverContract
         }
     }
 
-    /** @return array{'mcp.action': string, 'mcp.action_version': int, 'mcp.transport': string, 'mcp.outcome': string, 'mcp.effects': string} */
+    /** @return array{'mcp.action': string, 'mcp.action_version': int, 'mcp.transport': string, 'mcp.outcome': string, 'mcp.effects': string, 'mcp.error_code': string} */
     private function attributes(ExecutionEvent $event): array
     {
         return ['mcp.action' => $this->action($event->actionId), 'mcp.action_version' => $event->actionVersion,
-            'mcp.transport' => $event->transport, 'mcp.outcome' => $event->outcome, 'mcp.effects' => $event->effects];
+            'mcp.transport' => $event->transport, 'mcp.outcome' => $event->outcome, 'mcp.effects' => $event->effects,
+            'mcp.error_code' => $event->errorCode !== null && ErrorCode::tryFrom($event->errorCode) !== null ? $event->errorCode : 'none'];
     }
 
     private function action(string $actionId): string
