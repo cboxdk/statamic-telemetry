@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:6691284c-b544-2652-b132-608518a4bb78",
+    "serialNumber": "urn:uuid:528f998c-c998-80cb-7899-de5c94301736",
     "version": 1,
     "metadata": {
         "component": {
@@ -466,10 +466,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/csv@9.29.0",
+            "bom-ref": "pkg:composer/league/csv@9.30.0",
             "name": "league/csv",
-            "version": "9.29.0",
-            "purl": "pkg:composer/league/csv@9.29.0",
+            "version": "9.30.0",
+            "purl": "pkg:composer/league/csv@9.30.0",
             "licenses": [
                 {
                     "license": {
@@ -1101,10 +1101,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/statamic/cms@v6.40.0",
+            "bom-ref": "pkg:composer/statamic/cms@v6.44.0",
             "name": "statamic/cms",
-            "version": "v6.40.0",
-            "purl": "pkg:composer/statamic/cms@v6.40.0",
+            "version": "v6.44.0",
+            "purl": "pkg:composer/statamic/cms@v6.44.0",
             "licenses": [
                 {
                     "license": {
@@ -1265,10 +1265,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/http-foundation@v7.4.23",
+            "bom-ref": "pkg:composer/symfony/http-foundation@v7.4.24",
             "name": "symfony/http-foundation",
-            "version": "v7.4.23",
-            "purl": "pkg:composer/symfony/http-foundation@v7.4.23",
+            "version": "v7.4.24",
+            "purl": "pkg:composer/symfony/http-foundation@v7.4.24",
             "licenses": [
                 {
                     "license": {
@@ -1280,10 +1280,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/http-kernel@v7.4.23",
+            "bom-ref": "pkg:composer/symfony/http-kernel@v7.4.24",
             "name": "symfony/http-kernel",
-            "version": "v7.4.23",
-            "purl": "pkg:composer/symfony/http-kernel@v7.4.23",
+            "version": "v7.4.24",
+            "purl": "pkg:composer/symfony/http-kernel@v7.4.24",
             "licenses": [
                 {
                     "license": {
@@ -1310,10 +1310,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/mailer@v7.4.22",
+            "bom-ref": "pkg:composer/symfony/mailer@v7.4.24",
             "name": "symfony/mailer",
-            "version": "v7.4.22",
-            "purl": "pkg:composer/symfony/mailer@v7.4.22",
+            "version": "v7.4.24",
+            "purl": "pkg:composer/symfony/mailer@v7.4.24",
             "licenses": [
                 {
                     "license": {
@@ -1580,10 +1580,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/routing@v7.4.23",
+            "bom-ref": "pkg:composer/symfony/routing@v7.4.24",
             "name": "symfony/routing",
-            "version": "v7.4.23",
-            "purl": "pkg:composer/symfony/routing@v7.4.23",
+            "version": "v7.4.24",
+            "purl": "pkg:composer/symfony/routing@v7.4.24",
             "licenses": [
                 {
                     "license": {
@@ -1595,10 +1595,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/serializer@v8.1.11",
+            "bom-ref": "pkg:composer/symfony/serializer@v8.1.12",
             "name": "symfony/serializer",
-            "version": "v8.1.11",
-            "purl": "pkg:composer/symfony/serializer@v8.1.11",
+            "version": "v8.1.12",
+            "purl": "pkg:composer/symfony/serializer@v8.1.12",
             "licenses": [
                 {
                     "license": {

@@ -10,11 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Optional Statamic MCP v4 observer integration, disabled by default. Adds execution spans, call duration/counts, approval counts and grant lifecycle counts through a metadata allowlist. Covers built-in MCP tools as well as registered actions.
+- MCP response-size and deferred-cache-duration histograms, expired-approval and HTTP-rejection counters, and allowlisted span error codes. Correlation and trace identifiers never become metric labels.
 - Per-attempt stdio trace isolation and correlation of native Statamic content spans with actual action execution. Denial, replay and failed/unknown outcomes remain distinct.
 - Integration coverage for native writes under exporter failure, redactor failure, disabled/absent MCP, and the published laravel-telemetry 3.9.3 floor. No MCP runtime dependency or telemetry-read tools are added.
 
 ### Fixed
 
+- Refresh locked CSV and Symfony dependencies to resolve the November 2026 security advisories, and lock the MCP integration tests to the current v4 contract with Statamic 6.44 and Laravel MCP 1.3.
+- Isolate the built-in MCP test's blueprint so repeated suites cannot change frontend trace labels through leftover fixture data.
 - Use patched `glob` and `minimatch` in the development-only Vue test formatter
   chain ([glob advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
   [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)). Scoped
@@ -457,4 +460,3 @@ Statamic 6 only.
   it observes.
 - Full docs: reference catalog (attributes, metrics, config, source
   events) and design notes.
-

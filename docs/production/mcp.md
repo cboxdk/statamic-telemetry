@@ -17,17 +17,21 @@ and emits a configuration warning.
 
 | Signal | Meaning | Labels / attributes added by this adapter |
 |---|---|---|
-| `statamic.mcp.execute` span | Actual handler execution | `mcp.action`, `mcp.action_version`, `mcp.transport`, `mcp.outcome`, `mcp.effects` |
+| `statamic.mcp.execute` span | Actual handler execution | `mcp.action`, `mcp.action_version`, `mcp.transport`, `mcp.outcome`, `mcp.effects`, `mcp.error_code` |
 | `statamic.mcp.denied` span | Refused attempt | Same metadata |
 | `statamic.mcp.replayed` span | Previously stored result returned without another write | Same metadata |
 | `statamic.mcp.calls` counter | Terminal attempts, including denial and replay | action, transport, outcome, effects |
 | `statamic.mcp.duration` histogram | Attempt duration in seconds | action, transport, outcome, effects |
+| `statamic.mcp.response_bytes` histogram | Encoded response envelope bytes, when reported | action, transport, outcome, effects |
+| `statamic.mcp.cache_duration` histogram | Deferred cache work in seconds | action, transport, outcome, effects |
 | `statamic.mcp.grants` counter | Issuance, revocation or refresh replay detected | event, transport |
-| `statamic.mcp.approvals` counter | Approval requested, approved, rejected or consumed | event, action, via (`control_panel`, `authority`, `none`), reason (`person`, `stale`, `none`) |
+| `statamic.mcp.approvals` counter | Approval requested, approved, rejected, consumed or expired | event, action, via (`control_panel`, `authority`, `none`), reason (`person`, `stale`, `none`) |
+| `statamic.mcp.rejections` counter | HTTP transport rejection (4xx) | status, error_code |
 
 Action labels come from registered action identifiers, never content handles or
-URLs. Operation, execution, grant, user and client identifiers do not become
-metric labels. Arguments, results, credentials and exception messages are not
+URLs. Operation, execution, grant, user, client, correlation and trace identifiers
+do not become metric labels. Span error codes come from MCP's closed error enum;
+unknown or missing codes become `none`. Arguments, results, credentials and exception messages are not
 projected from MCP events. Native content-audit, ambient context and SDK root
 hooks keep their independent settings; this adapter does not redact signals
 produced by those other components.
